@@ -1432,3 +1432,8 @@ global:
 	rtnl_route_nh_get_encap;
 	rtnl_route_nh_set_encap;
 } libnl_3_11;
+
+libnl_3_13 {
+global:
+	rtnl_mdb_entry_get_flags;
+} libnl_3_12;

@@ -36,6 +36,7 @@ struct rtnl_mdb_entry {
 	uint16_t vid;
 	uint16_t proto;
 	uint8_t state;
+	uint8_t flags;
 };
 
 static struct rtnl_mdb_entry *rtnl_mdb_entry_alloc(void);
@@ -69,6 +70,7 @@ static int mdb_entry_equal(struct rtnl_mdb_entry *a, struct rtnl_mdb_entry *b)
 	       && a->vid == b->vid
 	       && a->proto == b->proto
 	       && a->state == b->state
+	       && a->flags == b->flags
 	       && nl_addr_cmp(a->addr, b->addr) == 0;
 }
 
@@ -113,6 +115,7 @@ static struct rtnl_mdb_entry *mdb_entry_clone(struct rtnl_mdb_entry *src)
 
 	dst->ifindex = src->ifindex;
 	dst->state = src->state;
+	dst->flags = src->flags;
 	dst->vid = src->vid;
 	dst->proto = src->proto;
 
@@ -265,6 +268,7 @@ static int mdb_msg_parser(struct nl_cache_ops *ops, struct sockaddr_nl *who,
 				entry->ifindex = e->ifindex;
 				entry->vid = e->vid;
 				entry->state = e->state;
+				entry->flags = e->flags;
 				entry->proto = ntohs(e->addr.proto);
 				entry->addr = _nl_steal_pointer(&addr);
 				rtnl_mdb_add_entry(mdb, entry);
@@ -288,6 +292,8 @@ static void mdb_entry_dump_line(struct rtnl_mdb_entry *entry,
 	nl_dump(p, "port %d ", entry->ifindex);
 	nl_dump(p, "vid %d ", entry->vid);
 	nl_dump(p, "proto 0x%04x ", entry->proto);
+	if (entry->flags)
+		nl_dump(p, "flags 0x%02x ", entry->flags);
 	nl_dump(p, "address %s\n", nl_addr2str(entry->addr, buf, sizeof(buf)));
 }
 
@@ -402,6 +408,11 @@ int rtnl_mdb_entry_get_vid(struct rtnl_mdb_entry *mdb_entry)
 int rtnl_mdb_entry_get_state(struct rtnl_mdb_entry *mdb_entry)
 {
 	return mdb_entry->state;
+}
+
+int rtnl_mdb_entry_get_flags(struct rtnl_mdb_entry *mdb_entry)
+{
+	return mdb_entry->flags;
 }
 
 struct nl_addr *rtnl_mdb_entry_get_addr(struct rtnl_mdb_entry *mdb_entry)
