@@ -251,6 +251,7 @@ static struct nla_policy br_attrs_policy[IFLA_BRPORT_MAX+1] = {
 	[IFLA_BRPORT_LOCKED]			= { .type = NLA_U8 },
 	[IFLA_BRPORT_MAB]			= { .type = NLA_U8 },
 	[IFLA_BRPORT_NEIGH_VLAN_SUPPRESS]	= { .type = NLA_U8 },
+	[IFLA_BRPORT_FILTER_STREAM_RESERVED]	= { .type = NLA_U8 },
 };
 
 static void check_flag(struct rtnl_link *link, struct nlattr *attrs[],
@@ -326,6 +327,8 @@ static int bridge_parse_protinfo(struct rtnl_link *link, struct nlattr *attr,
 	check_flag(link, br_attrs, IFLA_BRPORT_MAB, RTNL_BRIDGE_MAB);
 	check_flag(link, br_attrs, IFLA_BRPORT_NEIGH_VLAN_SUPPRESS,
 		   RTNL_BRIDGE_NEIGH_VLAN_SUPPRESS);
+	check_flag(link, br_attrs, IFLA_BRPORT_FILTER_STREAM_RESERVED,
+		   RTNL_BRIDGE_FILTER_STREAM_RESERVED);
 
 	return 0;
 }
@@ -732,6 +735,11 @@ static int bridge_fill_pi(struct rtnl_link *link, struct nl_msg *msg,
 			NLA_PUT_U8(msg, IFLA_BRPORT_NEIGH_VLAN_SUPPRESS,
 				   !!(bd->b_flags &
 				      RTNL_BRIDGE_NEIGH_VLAN_SUPPRESS));
+		}
+		if (bd->b_flags_mask & RTNL_BRIDGE_FILTER_STREAM_RESERVED) {
+			NLA_PUT_U8(msg, IFLA_BRPORT_FILTER_STREAM_RESERVED,
+				   !!(bd->b_flags &
+				      RTNL_BRIDGE_FILTER_STREAM_RESERVED));
 		}
 	}
 
@@ -1243,6 +1251,7 @@ int rtnl_link_bridge_unset_flags(struct rtnl_link *link, unsigned int flags)
  *   - RTNL_BRIDGE_LOCKED
  *   - RTNL_BRIDGE_MAB
  *   - RTNL_BRIDGE_NEIGH_VLAN_SUPPRESS
+ *   - RTNL_BRIDGE_FILTER_STREAM_RESERVED
  *
  * @see rtnl_link_bridge_unset_flags()
  * @see rtnl_link_bridge_get_flags()
@@ -1409,6 +1418,7 @@ static const struct trans_tbl bridge_flags[] = {
 	__ADD(RTNL_BRIDGE_LOCKED,		locked),
 	__ADD(RTNL_BRIDGE_MAB,			mab),
 	__ADD(RTNL_BRIDGE_NEIGH_VLAN_SUPPRESS,	neigh_vlan_suppress),
+	__ADD(RTNL_BRIDGE_FILTER_STREAM_RESERVED, filter_stream_reserved),
 };
 
 /**
